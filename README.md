@@ -97,44 +97,45 @@ specified below each.
 
 ### Test machine
 
-Linux 5.15.0-1037-azure x86_64 #44-Ubuntu SMP Thu Apr 20 13:19:31 UTC 2023
+Linux 7.0.0-1021-aws  #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026
 
 ### Versions
 
-- CPython 3.11.3 (main, Apr  6 2023, 07:55:46) [GCC 11.3.0]
-- ujson        : 5.7.1.dev26
-- orjson       : 3.9.0
-- simplejson   : 3.19.1
-- json         : 2.0.9
+- CPython 3.15.2 (main, Oct 26 2026, 14:39:36) [GCC 15.2.0]
+- ujson         : 5.10.1.dev193
+- orjson        : 3.13.0
+- pydantic_core : 2.50.5
+- simplejson    : 4.3.0
+- json          : 2.0.9
 
-|                                                                               | ujson      | orjson     | simplejson | json       |
-|-------------------------------------------------------------------------------|-----------:|-----------:|-----------:|-----------:|
-| Array with 256 doubles                                                        |            |            |            |            |
-| encode                                                                        |     18,282 |     79,569 |      5,681 |      5,935 |
-| decode                                                                        |     28,765 |     93,283 |     13,844 |     13,367 |
-| Array with 256 UTF-8 strings                                                  |            |            |            |            |
-| encode                                                                        |      3,457 |     26,437 |      3,630 |      3,653 |
-| decode                                                                        |      3,576 |      4,236 |        522 |      1,978 |
-| Array with 256 strings                                                        |            |            |            |            |
-| encode                                                                        |     44,769 |    125,920 |     21,401 |     23,565 |
-| decode                                                                        |     28,518 |     75,043 |     41,496 |     42,221 |
-| Medium complex object                                                         |            |            |            |            |
-| encode                                                                        |     11,672 |     47,659 |      3,913 |      5,729 |
-| decode                                                                        |     12,522 |     23,599 |      8,007 |      9,720 |
-| Array with 256 True values                                                    |            |            |            |            |
-| encode                                                                        |    110,444 |    425,919 |     81,428 |     84,347 |
-| decode                                                                        |    203,430 |    318,193 |    146,867 |    156,249 |
-| Array with 256 dict{string, int} pairs                                        |            |            |            |            |
-| encode                                                                        |     14,170 |     72,514 |      3,050 |      7,079 |
-| decode                                                                        |     19,116 |     27,542 |      9,374 |     13,713 |
-| Dict with 256 arrays with 256 dict{string, int} pairs                         |            |            |            |            |
-| encode                                                                        |         55 |        282 |         11 |         26 |
-| decode                                                                        |         48 |         53 |         27 |         34 |
-| Dict with 256 arrays with 256 dict{string, int} pairs, outputting sorted keys |            |            |            |            |
-| encode                                                                        |         42 |            |          8 |         27 |
-| Complex object                                                                |            |            |            |            |
-| encode                                                                        |        462 |            |        397 |        444 |
-| decode                                                                        |        480 |        618 |        177 |        310 |
+|                                                                               | ujson      | orjson     | pydantic_core | simplejson | json       |
+|-------------------------------------------------------------------------------|-----------:|-----------:|--------------:|-----------:|-----------:|
+| Array with 256 doubles                                                        |            |            |               |            |            |
+| encode                                                                        |     37,239 |    267,420 |       130,910 |      9,324 |     10,002 |
+| decode                                                                        |     50,044 |    132,558 |        96,121 |     20,477 |     21,661 |
+| Array with 256 UTF-8 strings                                                  |            |            |               |            |            |
+| encode                                                                        |      5,444 |    377,473 |        32,823 |      1,921 |      7,252 |
+| decode                                                                        |      6,165 |      8,101 |         1,822 |      3,457 |      3,264 |
+| Array with 256 strings                                                        |            |            |               |            |            |
+| encode                                                                        |     79,561 |    866,119 |       123,662 |     41,666 |     65,074 |
+| decode                                                                        |     59,648 |    117,315 |       109,426 |     72,958 |     58,876 |
+| Medium complex object                                                         |            |            |               |            |            |
+| encode                                                                        |     27,306 |    137,946 |        47,499 |      7,981 |     14,984 |
+| decode                                                                        |     23,176 |     47,134 |        30,024 |     16,505 |     17,471 |
+| Array with 256 True values                                                    |            |            |               |            |            |
+| encode                                                                        |    362,843 |  1,636,309 |       496,833 |    148,682 |    195,920 |
+| decode                                                                        |    413,268 |    893,433 |       487,904 |    228,504 |    306,090 |
+| Array with 256 dict{string, int} pairs                                        |            |            |               |            |            |
+| encode                                                                        |     34,396 |    255,407 |        58,899 |      6,358 |     23,936 |
+| decode                                                                        |     27,717 |     39,539 |        33,706 |     17,775 |     19,378 |
+| Dict with 256 arrays with 256 dict{string, int} pairs                         |            |            |               |            |            |
+| encode                                                                        |        130 |        944 |           225 |         22 |         90 |
+| decode                                                                        |         73 |         84 |            72 |         53 |         56 |
+| Dict with 256 arrays with 256 dict{string, int} pairs, outputting sorted keys |            |            |               |            |            |
+| encode                                                                        |         97 |            |               |         17 |         62 |
+| Complex object                                                                |            |            |               |            |            |
+| encode                                                                        |        827 |            |               |        596 |        862 |
+| decode                                                                        |        800 |      1,065 |               |        545 |        495 |
 
 Above metrics are in call/sec, larger is better.
 
