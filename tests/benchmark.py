@@ -12,6 +12,7 @@ import ujson
 # Will be set by "main" if user requests them
 simplejson = None
 orjson = None
+pydantic_core = None
 
 USER = {
     "userId": 3381293,
@@ -56,9 +57,8 @@ def results_new_benchmark(name):
     print(name)
 
 
-def results_record_result(callback, is_encode, count):
+def results_record_result(library, callback, is_encode, count):
     callback_name = callback.__name__
-    library = callback_name.split("_")[-1]
     try:
         results = timeit.repeat(
             f"{callback_name}()",
@@ -66,7 +66,7 @@ def results_record_result(callback, is_encode, count):
             repeat=10,
             number=count,
         )
-    except (TypeError, json.decoder.JSONDecodeError):
+    except (TypeError, ValueError):
         return
     result = count / min(results)
     benchmark_results[-1][1 if is_encode else 2][library] = result
@@ -94,7 +94,7 @@ def results_output_table(libraries):
     )
     for libname in libraries:
         module = globals()[libname]
-        print(f"- {libname:<12} : {module.__version__}")
+        print(f"- {libname:<13} : {module.__version__}")
     print()
 
     column_widths = [max(len(r[0]) for r in benchmark_results)]
@@ -164,6 +164,11 @@ def dumps_with_orjson():
     orjson.dumps(test_object)
 
 
+@register_benchmark("pydantic_core", _testname)
+def dumps_with_pydantic_core():
+    pydantic_core.to_json(test_object)
+
+
 @register_benchmark("simplejson", _testname)
 def dumps_with_simplejson():
     simplejson.dumps(test_object)
@@ -218,6 +223,11 @@ def loads_with_orjson():
     orjson.loads(decode_data)
 
 
+@register_benchmark("pydantic_core", _testname)
+def loads_with_pydantic_core():
+    pydantic_core.from_json(decode_data)
+
+
 @register_benchmark("simplejson", _testname)
 def loads_with_simplejson():
     simplejson.loads(decode_data)
@@ -234,22 +244,25 @@ def loads_with_ujson():
 def run_decode(count, libraries):
     _testname = "loads"
     for libname in libraries:
-        func = benchmark_registry[_testname][libname]
-        results_record_result(func, False, count)
+        func = benchmark_registry[_testname].get(libname)
+        if func is not None:
+            results_record_result(libname, func, False, count)
 
 
 def run_encode(count, libraries):
     _testname = "dumps"
     for libname in libraries:
-        func = benchmark_registry[_testname][libname]
-        results_record_result(func, True, count)
+        func = benchmark_registry[_testname].get(libname)
+        if func is not None:
+            results_record_result(libname, func, True, count)
 
 
 def run_encode_sort_keys(count, libraries):
     _testname = "dumps-sort_keys=True"
     for libname in libraries:
-        func = benchmark_registry[_testname][libname]
-        results_record_result(func, True, count)
+        func = benchmark_registry[_testname].get(libname)
+        if func is not None:
+            results_record_result(libname, func, True, count)
 
 
 def benchmark_array_doubles(libraries, factor=1):
@@ -422,6 +435,7 @@ def main():
     known_libraries = [
         "ujson",
         "orjson",
+        "pydantic_core",
         "simplejson",
         "json",
     ]
